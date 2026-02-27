@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>GAVE · Log Job</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:   #FAF8F5;
+    --sand:    #F0EDE8;
+    --warm:    #E8E2D9;
+    --stroke:  #D8D1C7;
+    --muted:   #A89F94;
+    --body:    #3D3530;
+    --dark:    #1A1410;
+    --accent:  #2D5A3D;   /* forest green */
+    --accent2: #C4956A;   /* warm amber */
+    --danger:  #C0392B;
+    --radius:  16px;
+    --radius-sm: 10px;
+    --shadow:  0 2px 16px rgba(60,40,20,.08), 0 1px 4px rgba(60,40,20,.06);
+    --shadow-lg: 0 8px 40px rgba(60,40,20,.14), 0 2px 8px rgba(60,40,20,.08);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout ── */
+  .app {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 20px);
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 20px 24px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .logo-mark {
+    font-family: 'DM Serif Display', serif;
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .header-title {
+    text-align: right;
+  }
+
+  .header-title h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--dark);
+    line-height: 1;
+  }
+
+  .header-title p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    letter-spacing: .04em;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--stroke);
+    margin: 16px 24px;
+  }
+
+  /* ── Form ── */
+  form {
+    flex: 1;
+    padding: 0 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ── Field groups ── */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-left: 2px;
+  }
+
+  label .req { color: var(--accent2); margin-left: 2px; }
+
+  /* ── Inputs ── */
+  input, select, textarea {
+    width: 100%;
+    background: var(--sand);
+    border: 1.5px solid var(--stroke);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px; /* prevents iOS zoom */
+    color: var(--dark);
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(45,90,61,.10);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A89F94' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  textarea { resize: none; min-height: 80px; line-height: 1.5; }
+
+  /* ── Row layout for qty fields ── */
+  .row { display: flex; gap: 10px; }
+  .row .field { flex: 1; }
+
+  /* ── Hours / Words toggle ── */
+  .qty-toggle {
+    display: flex;
+    background: var(--warm);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+    margin-bottom: 2px;
+  }
+
+  .qty-toggle button {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .18s;
+  }
+
+  .qty-toggle button.active {
+    background: #fff;
+    color: var(--dark);
+    box-shadow: 0 1px 6px rgba(60,40,20,.12);
+  }
+
+  /* ── Colega toggle (same pattern) ── */
+  .colega-section {
+    background: var(--sand);
+    border: 1.5px solid var(--stroke);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .colega-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .colega-header span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Toggle switch ── */
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--warm);
+    border-radius: 999px;
+    border: 1.5px solid var(--stroke);
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+
+  .toggle-thumb {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 18px; height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    transition: transform .2s;
+    pointer-events: none;
+  }
+
+  .toggle input:checked ~ .toggle-track { background: var(--accent); border-color: var(--accent); }
+  .toggle input:checked ~ .toggle-track .toggle-thumb { transform: translateX(18px); }
+
+  .colega-fields { display: none; flex-direction: column; gap: 10px; }
+  .colega-fields.open { display: flex; }
+
+  /* ── Card-style sections ── */
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Submit button ── */
+  .btn-submit {
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    box-shadow: var(--shadow-lg);
+    transition: transform .12s, box-shadow .12s, background .15s;
+    margin-top: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-submit:active {
+    transform: scale(.97);
+    box-shadow: 0 2px 8px rgba(45,90,61,.3);
+    background: #22462f;
+  }
+
+  .btn-submit:disabled {
+    background: var(--muted);
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* ── Toast feedback ── */
+  .toast {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--dark);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: var(--shadow-lg);
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+    opacity: 0;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .toast.success { background: var(--accent); }
+  .toast.error   { background: var(--danger); }
+
+  /* ── Loading spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Hidden ── */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo-mark">GAVE</div>
+    <div class="header-title">
+      <h1>Log Job</h1>
+      <p id="today-date"></p>
+    </div>
+  </header>
+
+  <div class="divider"></div>
+
+  <form id="job-form" onsubmit="handleSubmit(event)">
+
+    <!-- ── Client + Date ── -->
+    <div class="card">
+      <div class="field">
+        <label>Client <span class="req">*</span></label>
+        <select id="client" required>
+          <option value="">Loading…</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Date <span class="req">*</span></label>
+        <input type="date" id="data" required>
+      </div>
+    </div>
+
+    <!-- ── Type + Description ── -->
+    <div class="card">
+      <div class="field">
+        <label>Type <span class="req">*</span></label>
+        <select id="tipo" required onchange="onTipoChange()">
+          <option value="">Select type…</option>
+          <option value="TERP">TERP — Simultaneous</option>
+          <option value="TERP RSI">TERP RSI</option>
+          <option value="TERP Presencial">TERP Presencial</option>
+          <option value="GRAV">GRAV — Recording</option>
+          <option value="TRAD">TRAD — Translation</option>
+          <option value="SG">SG — Subtitles</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="descricao" placeholder="e.g. DEIB Meeting, Monthly Call…" rows="2"></textarea>
+      </div>
+    </div>
+
+    <!-- ── Hours / Words ── -->
+    <div class="card">
+      <div class="card-label">Quantity</div>
+      <div class="qty-toggle">
+        <button type="button" id="btn-hrs"  class="active" onclick="setMode('hrs')">Hours</button>
+        <button type="button" id="btn-words" onclick="setMode('words')">Words</button>
+      </div>
+      <div id="hrs-field" class="field">
+        <input type="number" id="horas" placeholder="e.g. 1.5" step="0.25" min="0">
+      </div>
+      <div id="words-field" class="field hidden">
+        <input type="number" id="palavras" placeholder="e.g. 2500" step="1" min="0">
+      </div>
+    </div>
+
+    <!-- ── Scheduled By (FF only) ── -->
+    <div class="card" id="sched-card">
+      <div class="field">
+        <label>Scheduled By</label>
+        <select id="scheduled_by" onchange="onSchedChange()">
+          <option value="">None / N/A</option>
+        </select>
+        <input type="text" id="sched-manual" class="hidden" placeholder="Type name…" style="margin-top:8px">
+      </div>
+    </div>
+
+    <!-- ── Colega ── -->
+    <div class="card">
+      <div class="colega-section" style="background:transparent;border:none;padding:0;">
+        <div class="colega-header">
+          <span>Colega</span>
+          <label class="toggle">
+            <input type="checkbox" id="tem-colega" onchange="toggleColega()">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+        <div class="colega-fields" id="colega-fields">
+          <div class="row">
+            <div class="field" style="flex:2">
+              <label>Colega 1</label>
+              <input type="text" id="colega1" placeholder="Name">
+            </div>
+            <div class="field" style="flex:1">
+              <label>Hrs / Words</label>
+              <input type="number" id="qtd-colega1" placeholder="0" step="0.25" min="0">
+            </div>
+          </div>
+          <div class="row" id="colega2-row" style="display:none">
+            <div class="field" style="flex:2">
+              <label>Colega 2</label>
+              <input type="text" id="colega2" placeholder="Name">
+            </div>
+            <div class="field" style="flex:1">
+              <label>Hrs / Words</label>
+              <input type="number" id="qtd-colega2" placeholder="0" step="0.25" min="0">
+            </div>
+          </div>
+          <button type="button" id="add-colega2-btn" onclick="addColega2()"
+            style="font-size:13px;color:var(--accent);background:none;border:none;padding:4px 0;font-family:inherit;cursor:pointer;text-align:left;">
+            + Add second colega
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Submit ── -->
+    <button type="submit" class="btn-submit" id="submit-btn">
+      Save Job
+    </button>
+
+  </form>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG — paste your Apps Script Web App URL here ──────
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXcykUkm5jrtU5aWdd9yE-C0rhMZ4lRTED8JeS12GSG9VHDri7NO4zP7kCnSECpfqS0A/exec";
+
+// ── Load clients + colegas from sheet ────────────────────
+async function loadData() {
+  try {
+    const res  = await fetch(SCRIPT_URL);
+    const data = await res.json();
+    if (!data.ok) return;
+
+    // Populate clients
+    const cSel = document.getElementById('client');
+    cSel.innerHTML = '<option value="">Select client…</option>';
+    data.clientes.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.id;
+      o.textContent = c.nome;
+      cSel.appendChild(o);
+    });
+
+    // Populate scheduled by (FF contacts)
+    const sSel = document.getElementById('scheduled_by');
+    sSel.innerHTML = '<option value="">None / N/A</option>';
+    data.ffContacts.forEach(name => {
+      const o = document.createElement('option');
+      o.value = name;
+      o.textContent = name.startsWith('Outro') ? 'Outro…' : name;
+      sSel.appendChild(o);
+    });
+
+    // Store colegas for autocomplete
+    window._colegas = data.colegas || [];
+    setupColegaAutocomplete();
+
+  } catch(e) {
+    // Fallback — keep form usable even if fetch fails
+    const cSel = document.getElementById('client');
+    cSel.innerHTML = '<option value="">Select client…</option>'
+      + '<option value="FF">Freedom Fund</option>';
+  }
+}
+
+// ── Simple autocomplete for colega fields ────────────────
+function setupColegaAutocomplete() {
+  ['colega1','colega2'].forEach(id => {
+    const inp = document.getElementById(id);
+    inp.addEventListener('input', function() {
+      const q = this.value.toLowerCase();
+      const matches = (window._colegas || []).filter(c => c.toLowerCase().includes(q));
+      let dl = document.getElementById(id + '-dl');
+      if (!dl) {
+        dl = document.createElement('datalist');
+        dl.id = id + '-dl';
+        inp.setAttribute('list', id + '-dl');
+        inp.parentNode.appendChild(dl);
+      }
+      dl.innerHTML = matches.map(c => `<option value="${c}">`).join('');
+    });
+  });
+}
+
+// ── Init ──────────────────────────────────────────────────
+const todayISO = () => new Date().toISOString().slice(0,10);
+
+document.getElementById('today-date').textContent =
+  new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+
+document.getElementById('data').value = todayISO();
+loadData();
+
+// ── Mode: hours vs words ──────────────────────────────────
+let qtyMode = 'hrs';
+
+function setMode(m) {
+  qtyMode = m;
+  document.getElementById('btn-hrs').classList.toggle('active', m === 'hrs');
+  document.getElementById('btn-words').classList.toggle('active', m === 'words');
+  document.getElementById('hrs-field').classList.toggle('hidden', m !== 'hrs');
+  document.getElementById('words-field').classList.toggle('hidden', m !== 'words');
+}
+
+// ── Auto-switch to words when TRAD selected ───────────────
+function onTipoChange() {
+  const t = document.getElementById('tipo').value;
+  if (t === 'TRAD') setMode('words');
+  else if (qtyMode === 'words') setMode('hrs');
+}
+
+// ── Scheduled By "Outro" ──────────────────────────────────
+function onSchedChange() {
+  const v = document.getElementById('scheduled_by').value;
+  const manual = document.getElementById('sched-manual');
+  if (v.startsWith('Outro')) {
+    manual.classList.remove('hidden');
+    manual.focus();
+  } else {
+    manual.classList.add('hidden');
+    manual.value = '';
+  }
+}
+
+// ── Colega toggle ─────────────────────────────────────────
+function toggleColega() {
+  const open = document.getElementById('tem-colega').checked;
+  document.getElementById('colega-fields').classList.toggle('open', open);
+}
+
+function addColega2() {
+  document.getElementById('colega2-row').style.display = 'flex';
+  document.getElementById('add-colega2-btn').style.display = 'none';
+}
+
+// ── Toast ─────────────────────────────────────────────────
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => { t.className = 'toast'; }, 3200);
+}
+
+// ── Submit ────────────────────────────────────────────────
+async function handleSubmit(e) {
+  e.preventDefault();
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Saving…';
+
+  // Gather scheduled by
+  let schedBy = document.getElementById('scheduled_by').value;
+  if (schedBy.startsWith('Outro')) {
+    schedBy = document.getElementById('sched-manual').value.trim() || '';
+  }
+
+  // Colega
+  const temColega = document.getElementById('tem-colega').checked;
+  const colega1   = temColega ? document.getElementById('colega1').value.trim() : '';
+  const qtdC1     = temColega ? document.getElementById('qtd-colega1').value : '0';
+  const colega2   = temColega ? document.getElementById('colega2').value.trim() : '';
+  const qtdC2     = temColega ? document.getElementById('qtd-colega2').value : '0';
+
+  const payload = {
+    action:       'adicionarJob',
+    client:       document.getElementById('client').value,
+    data:         document.getElementById('data').value,
+    tipo:         document.getElementById('tipo').value,
+    descricao:    document.getElementById('descricao').value.trim(),
+    horas:        qtyMode === 'hrs'   ? (document.getElementById('horas').value   || '0') : '0',
+    palavras:     qtyMode === 'words' ? (document.getElementById('palavras').value || '0') : '0',
+    scheduled_by: schedBy,
+    tem_colega:   temColega ? '1' : '0',
+    colega1, qtd_colega1: qtdC1,
+    colega2, qtd_colega2: qtdC2,
+  };
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (json.ok) {
+      showToast('✓ ' + json.jobId + ' saved!', 'success');
+      // Reset form but keep client & date
+      const cli  = document.getElementById('client').value;
+      const date = document.getElementById('data').value;
+      document.getElementById('job-form').reset();
+      document.getElementById('client').value = cli;
+      document.getElementById('data').value   = date;
+      setMode('hrs');
+      document.getElementById('colega-fields').classList.remove('open');
+      document.getElementById('colega2-row').style.display = 'none';
+      document.getElementById('add-colega2-btn').style.display = '';
+    } else {
+      showToast('⚠ ' + (json.msg || 'Error'), 'error');
+    }
+  } catch(err) {
+    showToast('⚠ Could not reach server', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Job';
+  }
+}
+</script>
+</body>
+</html>
